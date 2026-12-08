@@ -38,6 +38,8 @@ export default function Home() {
   const [isXNext, setIsXNext] = useState<boolean>(true);
   // score state for X, O, and draws
   const [scores, setScores] = useState<Scores>({ X: 0, O: 0, draws: 0 });
+  // winner/result popup visibility
+  const [isPopupOpen, setIsPopupOpen] = useState<boolean>(false);
 
   const winner = calculateWinner(board);
   const isDraw = !winner && board.every((square) => square !== null);
@@ -62,11 +64,13 @@ export default function Home() {
         ...prev,
         [nextWinner]: prev[nextWinner] + 1,
       }));
+      setIsPopupOpen(true);
     } else if (nextIsDraw) {
       setScores((prev) => ({
         ...prev,
         draws: prev.draws + 1,
       }));
+      setIsPopupOpen(true);
     }
   };
 
@@ -74,6 +78,7 @@ export default function Home() {
   const handleReset = () => {
     setBoard(Array(9).fill(null));
     setIsXNext(true);
+    setIsPopupOpen(false);
   };
 
   // reset scoreboard handler
@@ -81,6 +86,7 @@ export default function Home() {
     setBoard(Array(9).fill(null));
     setIsXNext(true);
     setScores({ X: 0, O: 0, draws: 0 });
+    setIsPopupOpen(false);
   };
 
   let statusText = `Turn: ${isXNext ? 'X' : 'O'}`;
@@ -149,6 +155,53 @@ export default function Home() {
           Reset Score
         </button>
       </div>
+
+      {isPopupOpen && isGameOver && (
+        <div
+          className="popup-backdrop"
+          onClick={() => setIsPopupOpen(false)}
+        >
+          <div
+            className={`winner-popup ${
+              winner === 'X'
+                ? 'winner-popup--x'
+                : winner === 'O'
+                  ? 'winner-popup--o'
+                  : 'winner-popup--draw'
+            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="winner-popup-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="winner-badge" aria-hidden="true">
+              {winner ?? '🤝'}
+            </div>
+            <h2 id="winner-popup-title" className="winner-popup-title">
+              {winner ? `Player ${winner} Wins! 🎉` : "It's a Draw! 🤝"}
+            </h2>
+            <p className="winner-popup-subtitle">
+              Score — X: {scores.X} · Draws: {scores.draws} · O: {scores.O}
+            </p>
+            <div className="winner-popup-actions">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="reset-button"
+              >
+                Play Again
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsPopupOpen(false)}
+                className="reset-score-button"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
